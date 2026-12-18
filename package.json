@@ -17,7 +17,7 @@
     "build": "node scripts/build.mjs",
     "start": "node dist/server/server/index.js",
     "package": "node scripts/package.mjs",
-    "deploy:prod": "npx vercel deploy --prod"
+    "deploy:prod": "npx vercel deploy --prod --env BUILD_ID=$(git rev-parse --short=7 HEAD)"
   },
   "dependencies": {
     "react": "19.3.1",

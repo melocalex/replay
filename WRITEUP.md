@@ -1,25 +1,23 @@
-# Replay — Technical Writeup
+# Replay — How much work would a tighter card policy create?
 
-## Problem & Approach
+A finance lead considering a lower auto-approval limit needs to know whether managers can handle the extra reviews. Counting every purchase above the proposed limit overstates the workload. Some purchases already require review because of a missing receipt or the existing limit.
 
-Finance leaders often tighten corporate card controls without knowing the review burden placed on managers. Replay answers a concrete question: *"If auto-approval drops from $500 to $200, how many extra reviews per week hit managers, and how does $300 compare?"*
+## What the replay shows
 
-Replay re-evaluates 24 weeks of deterministic multi-currency purchases (`USD`, `BRL`, `MXN`) against the server-owned current policy and a proposed policy. Over the default 12-week window (`1,200` purchases), lowering only the auto-approval limit from `$500` to `$200` adds **`+30.3` reviews per week** (`+363` total), whereas `$300` adds **`+19.8` per week** (`+238` total).
+Replay applies both policies to the same purchases and counts changes in outcome. In a simulated 12-week period with 1,200 purchases, reducing the limit from $500 to $200 added 363 reviews, or 30.3 per week. A $300 limit added 238, or 19.8 per week. Choosing $300 would avoid 125 of the extra reviews while leaving more purchases eligible for automatic approval. The transaction table shows exactly which ones.
 
-## Key Engineering Choices & Trade-offs
+These results assume unchanged purchasing behavior. Affected spend measures the volume of purchases whose outcome changed. It cannot establish savings or fraud prevention.
 
-1. **Compact, auditable core (~401 lines):** Contract types (`contract.ts`), single-purchase evaluation (`evaluate.ts`), linear aggregation (`aggregate.ts`), and request validation (`validate.ts`) total 401 lines with every function under 40 lines.
-2. **Single-pass integer FX math:** Foreign amounts convert once via `BigInt` half-cent-up division (`floor((minor * rate + 500,000) / 1,000,000)`). Strict `>` thresholds, spend totals, detail views, and CSV rows share that exact integer, avoiding floating-point drift.
-3. **Same-origin `node:http` + React-only runtime:** Using built-in `node:http` and plain SVG charts keeps production dependencies limited to `react` and `react-dom`. Local production (`npm start`), HTTP tests, Playwright, and Vercel functions run the exact same handler.
-4. **Trade-offs:** In-memory linear scanning fits thousands of rows cleanly without a database, though multi-million-row ledgers would require indexed SQL pre-aggregation. Replaying historical spend also assumes cardholder behavior does not adapt after rule changes, and `localStorage` scenarios trade cross-device sharing for zero-auth privacy.
+## Design and trade-offs
 
-## AI Usage & Verification
+- **One decision per purchase.** A pure TypeScript function preserves every reason and gives blocking priority over review. A purchase moving from review to blocked removes one item from the queue.
+- **Repeatable comparisons.** The server owns 2,400 seeded transactions, the current policy and monthly exchange rates. Foreign amounts convert once into USD cents using integer arithmetic with half-cent ties rounded up. Both policies and the CSV use that result.
+- **Small deployment.** React and a Node HTTP handler share a typed contract. In-memory aggregation keeps the demo reproducible without a database. Scenarios stay in the browser, so they cannot sync across devices. The simulator still works with storage disabled.
 
-- **Author-specified:** Problem framing, business rules R1–R9, integer FX formula, four `"Northstar"` demo cases, API/error contracts, ~400-line core budget, TypeScript 7 requirement, and `AGENTS.md` rules.
-- **AI-implemented & decided:** Seeded 2,400-row dataset, `BigInt` conversion and UTC epoch-day bucketing, handwritten validator, `node:http` server/CSV exporter, React/SVG UI with monotonic sequence freshness guards, Biome linting (compatible with TypeScript `7.1.2`), test suites, and documentation drafts.
-- **Automated verification:** Verified with `npm run typecheck` (TypeScript `7.1.2`), `npm run lint` (`biome lint --error-on-warnings`), `npm test` (Vitest unit boundary calculations and paginated HTTP totals consistency across all pages), and `npm run test:e2e` (Chromium Playwright against production build covering desktop/mobile viewports, CSV export, `localStorage` tampering, errors, and out-of-order responses).
-- **Author review:** TODO(author) — Manually verify UI flow at recording resolution, spot-check hand-calculated FX/threshold unit tests in `tests/unit/evaluate.test.ts`, confirm live deployment URL after `npx vercel login`, and record final sign-off here before running `npm run package`.
+## AI and verification
 
-## Next Step
+AI assisted with problem selection, design, implementation, tests, review and documentation. Automated checks cover hand-calculated currency and threshold cases, reconciliation of API totals across pages, and browser workflows. A second review reproduced a blank screen when storage was blocked. A regression test now checks that users can still run a simulation in that situation.
 
-Connect read-only ledger snapshots with indexed SQL window aggregation and cardholder split-transaction sensitivity bands.
+## Next step
+
+Validate the workload estimate with finance managers using an anonymized, read-only ledger snapshot. Compare average and peak weekly reviews against actual staffing capacity.

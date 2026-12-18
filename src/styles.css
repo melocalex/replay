@@ -2,13 +2,13 @@
   --bg: #f8fafc;
   --surface: #ffffff;
   --surface-muted: #f1f5f9;
-  --border: #cbd5e1;
+  --border: #dce2e9;
   --border-subtle: #e2e8f0;
   --text: #0f172a;
   --text-muted: #475569;
-  --primary: #0f766e;
+  --primary: #087669;
   --primary-hover: #115e59;
-  --current-bar: #94a3b8;
+  --current-bar: #9cabbf;
   --status-approved-bg: #ecfdf5;
   --status-approved-fg: #065f46;
   --status-approved-bd: #6ee7b7;
@@ -65,30 +65,33 @@ body {
 .app-shell {
   max-width: 1360px;
   margin: 0 auto;
-  padding: 12px 20px 32px;
+  padding: 18px 24px 32px;
 }
 
 .topbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  padding-bottom: 10px;
-  margin-bottom: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
   border-bottom: 1px solid var(--border);
 }
 
 .topbar-title-group {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 8px 14px;
 }
 
 .topbar h1 {
   margin: 0;
-  font-size: 19px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 23px;
   font-weight: 650;
   letter-spacing: -0.01em;
 }
@@ -120,8 +123,9 @@ body {
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 14px 16px;
+  border-radius: 14px;
+  box-shadow: 0 2px 5px #24335205;
+  padding: 18px 20px;
 }
 
 .panel-header {
@@ -135,7 +139,8 @@ body {
 
 .panel-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 17px;
+  letter-spacing: -0.025em;
   font-weight: 600;
 }
 
@@ -207,7 +212,7 @@ body {
 .control-label-row {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   margin-bottom: 4px;
 }
@@ -218,6 +223,10 @@ body {
 }
 
 .control-value {
+  color: var(--primary-hover);
+  background: #e6f6f2;
+  border-radius: 6px;
+  padding: 3px 9px;
   font-size: 14px;
   font-weight: 650;
 }
@@ -280,7 +289,7 @@ input[type="range"] {
 .scenarios-header {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   margin-bottom: 8px;
 }
@@ -347,10 +356,10 @@ input[type="range"] {
 }
 
 .headline-box {
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface-muted);
+  padding: 14px 18px;
+  color: #08574e;
+  background: #e8f7f3;
+  border-radius: 10px;
   margin-bottom: 12px;
 }
 
@@ -363,7 +372,7 @@ input[type="range"] {
 
 .headline-value {
   margin: 0;
-  font-size: 24px;
+  font-size: clamp(22px, 2.2vw, 30px);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -389,7 +398,7 @@ input[type="range"] {
 
 .metric-val {
   display: block;
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 650;
   margin-top: 2px;
 }
@@ -451,13 +460,14 @@ input[type="range"] {
 .chart-svg {
   width: 100%;
   height: auto;
-  max-height: 165px;
+  max-height: 202px;
   display: block;
 }
 
 .chart-grid-line {
   stroke: var(--border-subtle);
   stroke-width: 1;
+  stroke-dasharray: 4 4;
 }
 
 .chart-axis-text {
@@ -523,8 +533,9 @@ input[type="range"] {
 .detail-panel {
   background: var(--surface);
   border: 1px solid var(--primary);
-  border-radius: 8px;
-  padding: 14px 16px;
+  border-radius: 14px;
+  box-shadow: 0 2px 5px #24335205;
+  padding: 18px 20px;
   margin-bottom: 16px;
 }
 
@@ -539,7 +550,8 @@ input[type="range"] {
 
 .detail-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 17px;
+  letter-spacing: -0.025em;
 }
 
 .detail-subtitle {
@@ -686,13 +698,13 @@ input[type="range"] {
 .status-review {
   background: var(--status-review-bg);
   color: var(--status-review-fg);
-  border: 1px dashed var(--status-review-bd);
+  border: 1px solid var(--status-review-bd);
 }
 
 .status-blocked {
   background: var(--status-blocked-bg);
   color: var(--status-blocked-fg);
-  border: 2px solid var(--status-blocked-bd);
+  border: 1px solid var(--status-blocked-bd);
 }
 
 .pagination-bar {
@@ -704,6 +716,27 @@ input[type="range"] {
   margin-top: 12px;
   font-size: 13px;
   color: var(--text-muted);
+}
+
+.tx-table tbody tr:hover {
+  background: #f2faf9;
+}
+
+.outcome-card:last-child {
+  border-color: #95cfc5;
+  background: #f6fcfa;
+}
+
+.chart-week:hover rect:not(.week-target) {
+  stroke: var(--text);
+  stroke-width: 1;
+}
+
+.week-readout {
+  font-size: 12px;
+  min-height: 18px;
+  text-align: center;
+  color: var(--primary-hover);
 }
 
 @media (max-width: 959px) {

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { WeeklyPoint } from '../shared/contract.js';
 import { formatSignedInt } from './format.js';
 
@@ -6,6 +7,8 @@ interface WeeklyChartProps {
 }
 
 export function WeeklyChart({ series }: WeeklyChartProps) {
+  const [hovered, setHovered] = useState<number | null>(null);
+  const week = hovered === null ? null : series[hovered];
   const maxReviews = Math.max(
     1,
     ...series.flatMap((point) => [point.currentReviews, point.proposedReviews]),
@@ -82,11 +85,25 @@ export function WeeklyChart({ series }: WeeklyChartProps) {
           const propH = (point.proposedReviews / maxReviews) * plotH;
           const showLabel = idx % labelStep === 0 || idx === series.length - 1;
           return (
-            <g key={point.weekStart}>
+            <g
+              key={point.weekStart}
+              className="chart-week"
+              onPointerEnter={() => setHovered(idx)}
+              onPointerLeave={() => setHovered(null)}
+            >
+              <rect
+                className="week-target"
+                x={groupX}
+                y={0}
+                width={groupW}
+                height={height}
+                fill="transparent"
+              />
               <rect
                 x={centerX - barW - 1}
                 y={padTop + plotH - curH}
                 width={barW}
+                rx={2}
                 height={Math.max(0, curH)}
                 className="bar-current"
               >
@@ -98,6 +115,7 @@ export function WeeklyChart({ series }: WeeklyChartProps) {
                 x={centerX + 1}
                 y={padTop + plotH - propH}
                 width={barW}
+                rx={2}
                 height={Math.max(0, propH)}
                 className="bar-proposed"
               >
@@ -107,12 +125,7 @@ export function WeeklyChart({ series }: WeeklyChartProps) {
                 </title>
               </rect>
               {showLabel && (
-                <text
-                  x={centerX}
-                  y={height - 7}
-                  textAnchor="middle"
-                  className="chart-axis-text"
-                >
+                <text x={centerX} y={height - 7} textAnchor="middle" className="chart-axis-text">
                   {point.weekStart.slice(5)}
                 </text>
               )}
@@ -120,6 +133,11 @@ export function WeeklyChart({ series }: WeeklyChartProps) {
           );
         })}
       </svg>
+      <div className="week-readout num">
+        {week
+          ? `Week of ${week.weekStart} · Current ${week.currentReviews} · Proposed ${week.proposedReviews} · Net ${formatSignedInt(week.netDelta)}`
+          : 'Point to a week to compare review counts'}
+      </div>
 
       <details className="chart-table-toggle">
         <summary>Weekly review counts table (text alternative)</summary>

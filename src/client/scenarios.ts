@@ -120,24 +120,19 @@ export function deleteSavedScenario(storage: StorageLike, idToRemove: string): S
   }
   const rawJson = storage.getItem(SCENARIOS_STORAGE_KEY);
   if (!rawJson) return [];
-  try {
-    const parsed = JSON.parse(rawJson) as unknown;
-    if (!Array.isArray(parsed)) {
-      storage.removeItem(SCENARIOS_STORAGE_KEY);
-      return [];
-    }
-    const remaining = parsed.filter((item, index) => {
-      if (typeof item === 'object' && item !== null && !Array.isArray(item)) {
-        const obj = item as Record<string, unknown>;
-        const itemId = typeof obj.id === 'string' && obj.id.length > 0 ? obj.id : `invalid-${index}`;
-        return itemId !== idToRemove;
-      }
-      return `invalid-${index}` !== idToRemove;
-    });
-    storage.setItem(SCENARIOS_STORAGE_KEY, JSON.stringify(remaining));
-  } catch {
+  const parsed = JSON.parse(rawJson) as unknown;
+  if (!Array.isArray(parsed)) {
     storage.removeItem(SCENARIOS_STORAGE_KEY);
     return [];
   }
+  const remaining = parsed.filter((item, index) => {
+    if (typeof item === 'object' && item !== null && !Array.isArray(item)) {
+      const obj = item as Record<string, unknown>;
+      const itemId = typeof obj.id === 'string' && obj.id.length > 0 ? obj.id : `invalid-${index}`;
+      return itemId !== idToRemove;
+    }
+    return `invalid-${index}` !== idToRemove;
+  });
+  storage.setItem(SCENARIOS_STORAGE_KEY, JSON.stringify(remaining));
   return readSavedScenarios(storage);
 }
