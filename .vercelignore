@@ -1,0 +1,15 @@
+node_modules
+dist
+tests
+e2e
+coverage
+playwright-report
+test-results
+blob-report
+playwright.config.ts
+scripts/package.mjs
+*.md
+.env
+.env.*
+.git
+.DS_Store
