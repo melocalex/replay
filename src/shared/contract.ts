@@ -2,11 +2,7 @@ export type Currency = 'USD' | 'BRL' | 'MXN';
 export type Country = 'US' | 'BR' | 'MX';
 export type Category = 'travel' | 'software' | 'meals' | 'supplies' | 'lodging' | 'gambling';
 export type DecisionStatus = 'Approved' | 'Review' | 'Blocked';
-export type RuleReason =
-  | 'OVER_LIMIT'
-  | 'MISSING_RECEIPT'
-  | 'WEEKEND_PURCHASE'
-  | 'GAMBLING_BLOCKED';
+export type RuleReason = 'OVER_LIMIT' | 'MISSING_RECEIPT' | 'WEEKEND_PURCHASE' | 'GAMBLING_BLOCKED';
 
 export interface PolicyRules {
   readonly autoApprovalLimitCents: number;
@@ -15,18 +11,8 @@ export interface PolicyRules {
   readonly blockGambling: boolean;
 }
 
-export const LIMIT_RANGE = {
-  minCents: 0,
-  maxCents: 100_000,
-  stepCents: 5_000,
-} as const;
-
-export const RECEIPT_RANGE = {
-  minCents: 0,
-  maxCents: 20_000,
-  stepCents: 1_000,
-} as const;
-
+export const LIMIT_RANGE = { minCents: 0, maxCents: 100_000, stepCents: 5_000 } as const;
+export const RECEIPT_RANGE = { minCents: 0, maxCents: 20_000, stepCents: 1_000 } as const;
 export const DEMO_PROPOSAL: PolicyRules = {
   autoApprovalLimitCents: 25_000,
   receiptThresholdCents: 5_000,
@@ -36,12 +22,9 @@ export const DEMO_PROPOSAL: PolicyRules = {
 
 export const PERIOD_OPTIONS = [4, 12, 24] as const;
 export type PeriodWeeks = (typeof PERIOD_OPTIONS)[number];
-
 export const TABLE_VIEWS = ['changed', 'all'] as const;
 export type TableView = (typeof TABLE_VIEWS)[number];
-
 export const DECISION_STATUSES = ['Approved', 'Review', 'Blocked'] as const;
-
 export const MAX_SEARCH_LENGTH = 64;
 export const DEFAULT_PAGE_SIZE = 25;
 export const MAX_PAGE_SIZE = 100;
@@ -140,9 +123,5 @@ export interface HealthResponse {
 }
 
 export interface ApiErrorResponse {
-  readonly error: {
-    readonly code: string;
-    readonly message: string;
-    readonly details: unknown;
-  };
+  readonly error: { readonly code: string; readonly message: string; readonly details: unknown };
 }

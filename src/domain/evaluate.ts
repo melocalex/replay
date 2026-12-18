@@ -13,51 +13,40 @@ export interface PurchaseRuleInput {
   readonly category: Category;
 }
 
-// R9: USD purchases skip conversion. Foreign amounts convert once via integer
-// half-cent-up rounding: floor((amountMinor * fxRateMicros + 500_000) / 1_000_000).
-// BigInt avoids IEEE-754 precision loss on large minor-unit products; for non-negative
-// amounts and positive rates, truncating integer division equals mathematical floor.
+// R9: USD skips conversion. Foreign amounts convert once with integer half-cent-up rounding:
+// floor((amountMinor * fxRateMicros + 500_000) / 1_000_000), using BigInt to avoid float drift.
 export function convertToUsdCents(
   amountMinor: number,
   currency: Currency,
   fxRateMicros: number,
 ): number {
-  if (currency === 'USD') {
-    return amountMinor;
-  }
-  const numerator = BigInt(amountMinor) * BigInt(fxRateMicros) + 500_000n;
-  return Number(numerator / 1_000_000n);
+  if (currency === 'USD') return amountMinor;
+  return Number((BigInt(amountMinor) * BigInt(fxRateMicros) + 500_000n) / 1_000_000n);
 }
 
-// Parses YYYY-MM-DD in UTC calendar math so weekday never depends on server timezone or clock.
+// UTC calendar math keeps weekday independent of server timezone and system clock.
 export function isWeekendLocalDate(localDate: string): boolean {
-  const year = Number(localDate.slice(0, 4));
-  const month = Number(localDate.slice(5, 7));
-  const day = Number(localDate.slice(8, 10));
-  const dayOfWeek = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-  return dayOfWeek === 0 || dayOfWeek === 6;
+  const y = Number(localDate.slice(0, 4));
+  const m = Number(localDate.slice(5, 7));
+  const d = Number(localDate.slice(8, 10));
+  const day = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return day === 0 || day === 6;
 }
 
-// R3-R6: Strict > comparisons on rounded USD cents. All triggered reasons are kept,
-// and Blocked takes precedence over Review when gambling block triggers.
+// R3-R6: Strict > comparisons on rounded USD cents. Blocked overrides Review; keep all reasons.
 export function evaluatePurchase(
   purchase: PurchaseRuleInput,
   policy: PolicyRules,
 ): PolicyEvaluation {
   const reasons: RuleReason[] = [];
-  if (purchase.usdCents > policy.autoApprovalLimitCents) {
-    reasons.push('OVER_LIMIT');
-  }
+  if (purchase.usdCents > policy.autoApprovalLimitCents) reasons.push('OVER_LIMIT');
   if (!purchase.hasReceipt && purchase.usdCents > policy.receiptThresholdCents) {
     reasons.push('MISSING_RECEIPT');
   }
   if (policy.flagWeekend && isWeekendLocalDate(purchase.localDate)) {
     reasons.push('WEEKEND_PURCHASE');
   }
-  const isGamblingBlocked = policy.blockGambling && purchase.category === 'gambling';
-  if (isGamblingBlocked) {
-    reasons.push('GAMBLING_BLOCKED');
-  }
-  const status = isGamblingBlocked ? 'Blocked' : reasons.length > 0 ? 'Review' : 'Approved';
-  return { status, reasons };
+  const blocked = policy.blockGambling && purchase.category === 'gambling';
+  if (blocked) reasons.push('GAMBLING_BLOCKED');
+  return { status: blocked ? 'Blocked' : reasons.length > 0 ? 'Review' : 'Approved', reasons };
 }
