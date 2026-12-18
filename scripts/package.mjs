@@ -40,9 +40,15 @@ for (const relPath of trackedFiles) {
   }
 }
 
+const allowTodoAuthor = process.argv.includes('--allow-todo-author');
 if (filesWithTodo.length > 0) {
-  console.error(`Refusing to package: ${todoMarker} remains in: ${filesWithTodo.join(', ')}`);
-  process.exit(1);
+  if (!allowTodoAuthor) {
+    console.error(`Refusing to package: ${todoMarker} remains in: ${filesWithTodo.join(', ')}`);
+    process.exit(1);
+  }
+  console.warn(
+    `WARNING: Packaging pre-review archive with ${todoMarker} in: ${filesWithTodo.join(', ')}. Replace it, commit, and re-run "npm run package" before submission.`,
+  );
 }
 
 mkdirSync(privateDir, { recursive: true });
