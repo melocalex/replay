@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
-    "lint": "biome lint src tests e2e scripts api",
+    "lint": "biome lint --error-on-warnings src tests e2e scripts api",
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
     "test:http": "vitest run tests/http",
