@@ -36,7 +36,7 @@ npm start
 | `npm run test:e2e` | Run Chromium Playwright tests against the built production server (`npm start`) |
 | `npm run build` | Build production client (`sourcemap: false`) and server with injected Git `buildId` |
 | `npm start` | Start single-origin production server (`node dist/server/server/index.js`) |
-| `npm run package` | Verify clean Git tree and zero `TODO(author)` markers, then archive `replay/` ZIP |
+| `npm run package` | Verify clean Git tree and zero pending author-review markers, then archive `replay/` ZIP |
 | `npm run deploy:prod` | Deploy production build to Vercel (`npx vercel deploy --prod`) |
 
 ---
