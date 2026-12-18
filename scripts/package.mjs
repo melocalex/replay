@@ -30,10 +30,13 @@ const trackedFiles = execFileSync('git', ['ls-files'], {
   .map((line) => line.trim())
   .filter((line) => line.length > 0);
 
+const BINARY_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.ico']);
 const todoMarker = `${'TODO'}(author)`;
 const filesWithTodo = [];
 for (const relPath of trackedFiles) {
   if (relPath === 'scripts/package.mjs') continue;
+  const dotIdx = relPath.lastIndexOf('.');
+  if (dotIdx !== -1 && BINARY_EXTENSIONS.has(relPath.slice(dotIdx).toLowerCase())) continue;
   const content = readFileSync(resolve(rootDir, relPath), 'utf8');
   if (content.includes(todoMarker)) {
     filesWithTodo.push(relPath);

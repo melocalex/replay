@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type SetStateAction } from 'react';
+import { useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import {
   DECISION_STATUSES,
   MAX_SEARCH_LENGTH,
@@ -42,9 +42,14 @@ export function TransactionsTable({
 }: Props) {
   const [exportError, setExportError] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState<boolean>(false);
-  const handleExportCsv = async () => {
-    if (!response || isExporting) return;
-    const { proposal, periodWeeks } = response;
+  const lastExportRequestRef = useRef<{
+    readonly periodWeeks: number;
+    readonly body: string;
+  } | null>(null);
+
+  const runExportRequest = async (reqSnapshot: { readonly periodWeeks: number; readonly body: string }) => {
+    if (isExporting) return;
+    lastExportRequestRef.current = reqSnapshot;
     setIsExporting(true);
     setExportError(null);
     try {
@@ -52,13 +57,7 @@ export function TransactionsTable({
         method: 'POST',
         signal: AbortSignal.timeout(10_000),
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          proposal,
-          periodWeeks,
-          view,
-          ...(proposedStatus ? { proposedStatus } : {}),
-          ...(search.length > 0 ? { search } : {}),
-        }),
+        body: reqSnapshot.body,
       });
       if (!res.ok) {
         let message = `CSV export failed (HTTP ${res.status}).`;
@@ -75,7 +74,7 @@ export function TransactionsTable({
       const url = URL.createObjectURL(csvBlob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `replay-transactions-${periodWeeks}w.csv`;
+      link.download = `replay-transactions-${reqSnapshot.periodWeeks}w.csv`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -88,6 +87,26 @@ export function TransactionsTable({
       );
     } finally {
       setIsExporting(false);
+    }
+  };
+
+  const handleExportCsv = async () => {
+    if (response) {
+      const { proposal, periodWeeks } = response;
+      await runExportRequest({
+        periodWeeks,
+        body: JSON.stringify({
+          proposal,
+          periodWeeks,
+          view,
+          ...(proposedStatus ? { proposedStatus } : {}),
+          ...(search.length > 0 ? { search } : {}),
+        }),
+      });
+      return;
+    }
+    if (lastExportRequestRef.current) {
+      await runExportRequest(lastExportRequestRef.current);
     }
   };
 

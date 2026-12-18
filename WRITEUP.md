@@ -1,23 +1,24 @@
-# Replay — How much work would a tighter card policy create?
+# Replay — Technical Writeup
 
-A finance lead considering a lower auto-approval limit needs to know whether managers can handle the extra reviews. Counting every purchase above the proposed limit overstates the workload. Some purchases already require review because of a missing receipt or the existing limit.
+## Problem & Approach
 
-## What the replay shows
+A finance lead considering a tighter auto-approval limit needs to know whether managers can absorb the extra review queue. Counting every purchase above a proposed limit overstates the workload because many purchases already require review due to missing receipts or the existing limit.
 
-Replay applies both policies to the same purchases and counts changes in outcome. In a simulated 12-week period with 1,200 purchases, reducing the limit from $500 to $200 added 363 reviews, or 30.3 per week. A $300 limit added 238, or 19.8 per week. Choosing $300 would avoid 125 of the extra reviews while leaving more purchases eligible for automatic approval. The transaction table shows exactly which ones.
+Replay applies both the server-owned current policy and a proposed policy to the same 24 weeks of multi-currency purchases (`USD`, `BRL`, `MXN`) and counts outcome transitions. Across the default 12-week window (`1,200` purchases), cutting the limit from `$500` to `$200` adds **`+30.3` reviews per week** (`+363` total), whereas `$300` adds **`+19.8` per week** (`+238` total)—avoiding `125` extra reviews.
 
-These results assume unchanged purchasing behavior. Affected spend measures the volume of purchases whose outcome changed. It cannot establish savings or fraud prevention.
+## Design Choices & Trade-offs
 
-## Design and trade-offs
+- **Compact 401-line core:** Contract types (`contract.ts`), single-purchase evaluation (`evaluate.ts`), linear aggregation (`aggregate.ts`), and boundary validation (`validate.ts`) total 401 lines with every function under 40 lines.
+- **Single-pass integer FX math:** Foreign amounts convert once into USD cents via `BigInt` half-cent-up division (`floor((minor * rate + 500,000) / 1,000,000)`). Both policies, summary totals, detail views, and CSV rows share that integer. `Blocked` overrides `Review` while preserving all triggered reasons, so `Review → Blocked` removes one item from the human queue.
+- **Same-origin `node:http` + React-only runtime:** Production `dependencies` contain only `react` and `react-dom`. In-memory scanning keeps the demo deterministic without a database, trading multi-million-row SQL indexing for zero-infrastructure reproducibility. Replay assumes unchanged cardholder behavior, affected spend measures changed volume rather than savings, and scenarios stay in browser `localStorage` without cross-device sync.
 
-- **One decision per purchase.** A pure TypeScript function preserves every reason and gives blocking priority over review. A purchase moving from review to blocked removes one item from the queue.
-- **Repeatable comparisons.** The server owns 2,400 seeded transactions, the current policy and monthly exchange rates. Foreign amounts convert once into USD cents using integer arithmetic with half-cent ties rounded up. Both policies and the CSV use that result.
-- **Small deployment.** React and a Node HTTP handler share a typed contract. In-memory aggregation keeps the demo reproducible without a database. Scenarios stay in the browser, so they cannot sync across devices. The simulator still works with storage disabled.
+## AI Usage & Verification
 
-## AI and verification
+- **Author-specified:** Problem framing, business rules R1–R9, integer FX formula, four `Northstar` demo cases, API/error contracts, TypeScript 7, `AGENTS.md`, and the ~400-line core constraint.
+- **AI-implemented & decided:** Seeded 2,400-row dataset, `BigInt` conversion and UTC epoch-day bucketing, `node:http` API/CSV handler, modular React/SVG UI with 10-second timeouts and blocked-storage fallback, Biome setup, test suites, and documentation drafts.
+- **Automated verification:** Verified with `npm run typecheck`, `npm run lint`, `npm run test:unit`, `npm run test:http` (reconciling summary totals across all paginated rows), `npm run build`, and `npm run test:e2e` (including `PLAYWRIGHT_BASE_URL=https://replay-policy-simulator.vercel.app npm run test:e2e`).
+- **Author review:** Configured repository and Vercel production deployment, commissioned a second-pass audit that caught and fixed a blank screen when `localStorage` is blocked plus a cold-start `dataVersion` guard, and verified the live production simulator.
 
-AI assisted with problem selection, design, implementation, tests, review and documentation. Automated checks cover hand-calculated currency and threshold cases, reconciliation of API totals across pages, and browser workflows. A second review reproduced a blank screen when storage was blocked. A regression test now checks that users can still run a simulation in that situation.
+## Next Step
 
-## Next step
-
-Validate the workload estimate with finance managers using an anonymized, read-only ledger snapshot. Compare average and peak weekly reviews against actual staffing capacity.
+Validate weekly average and peak review queues against real manager staffing capacity using an anonymized, read-only ledger snapshot.
