@@ -101,7 +101,12 @@ export function SavedScenarios({ proposal, periodWeeks, dataVersion, onLoad }: P
                   {entry.record.periodWeeks}w
                 </span>
                 <span className="btn-row">
-                  <button type="button" className="btn" onClick={() => onLoad(entry.record)}>
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={!dataVersion}
+                    onClick={() => onLoad(entry.record)}
+                  >
                     Load
                   </button>
                   <button

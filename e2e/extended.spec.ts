@@ -38,7 +38,25 @@ test('saves, reloads, validates tampered/legacy localStorage scenarios, and dele
     { key: SCENARIOS_STORAGE_KEY, demo: DEMO_PROPOSAL },
   );
 
+  // Simulate a cold start. A legacy scenario must wait for the server's data version.
+  let release: () => void = () => undefined;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(
+    '**/api/simulate',
+    async (route) => {
+      await pending;
+      await route.continue();
+    },
+    { times: 1 },
+  );
   await page.reload();
+  try {
+    await expect(page.getByRole('button', { name: 'Load', exact: true })).toBeDisabled();
+  } finally {
+    release();
+  }
   await expect(page.getByText(/Broken Slider Step — Invalid saved entry/)).toBeVisible();
 
   // Delete invalid entry
@@ -48,7 +66,9 @@ test('saves, reloads, validates tampered/legacy localStorage scenarios, and dele
   // Load legacy dataVersion entry -> recalculates and shows warning banner
   await page.getByRole('button', { name: 'Load', exact: true }).click();
   await expect(page.getByTestId('limit-value')).toHaveText('$350');
-  await expect(page.getByText(/recalculated using current data version 2026\.24w\.v1/)).toBeVisible();
+  await expect(
+    page.getByText(/recalculated using current data version 2026\.24w\.v1/),
+  ).toBeVisible();
 
   // Save a new scenario at $200 limit, reset, reload page, and restore it
   await setRangeValue('#limit-slider', 200);
@@ -113,7 +133,9 @@ test('stacks into a single column at 390x844 mobile viewport without horizontal 
   await page.goto('/');
   await expect(page.getByTestId('headline-indicator')).toBeVisible();
 
-  const controlsBox = await page.getByRole('region', { name: 'Proposed policy rules' }).boundingBox();
+  const controlsBox = await page
+    .getByRole('region', { name: 'Proposed policy rules' })
+    .boundingBox();
   const impactBox = await page
     .getByRole('region', { name: 'Simulated operational impact' })
     .boundingBox();
@@ -211,4 +233,3 @@ test('supports keyboard focus visibility, slider arrow keys, and chart text-tabl
   await expect(page.getByRole('columnheader', { name: 'Current Review' })).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'Proposed Review' })).toBeVisible();
 });
-
