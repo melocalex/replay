@@ -3,9 +3,9 @@ import {
   convertToUsdCents,
   evaluatePurchase,
   isWeekendLocalDate,
-} from '../../src/domain/evaluate.js';
-import { DEMO_PROPOSAL, type PolicyRules } from '../../src/shared/contract.js';
-import { CURRENT_POLICY } from '../../src/server/data.js';
+} from '../../server/domain/evaluate.js';
+import { DEMO_PROPOSAL, type PolicyRules } from '../../shared/contract.js';
+import { CURRENT_POLICY } from '../../server/data.js';
 
 describe('convertToUsdCents (R9)', () => {
   it('returns USD minor units untouched without conversion', () => {

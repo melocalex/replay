@@ -9,7 +9,7 @@ import {
   type PeriodWeeks,
   type PolicyRules,
   type TableView,
-} from '../shared/contract.js';
+} from '../../shared/contract.js';
 
 interface QuerySnapshot {
   readonly proposal: PolicyRules;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { WeeklyPoint } from '../shared/contract.js';
-import { formatSignedInt } from './format.js';
+import type { WeeklyPoint } from '../../shared/contract.js';
+import { formatSignedInt } from '../lib/format.js';
 
 interface WeeklyChartProps {
   readonly series: readonly WeeklyPoint[];

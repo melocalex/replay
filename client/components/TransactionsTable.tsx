@@ -6,8 +6,8 @@ import {
   type SimulateResponse,
   type TableView,
   type ApiErrorResponse,
-} from '../shared/contract.js';
-import { formatLocalMinor, formatUsdCents } from './format.js';
+} from '../../shared/contract.js';
+import { formatLocalMinor, formatUsdCents } from '../lib/format.js';
 
 interface Props {
   response: SimulateResponse | null;

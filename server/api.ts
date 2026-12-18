@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { aggregatePeriod, queryEvaluatedTransactions } from '../domain/aggregate.js';
+import { aggregatePeriod, queryEvaluatedTransactions } from './domain/aggregate.js';
 import {
   type ApiErrorResponse,
   type HealthResponse,

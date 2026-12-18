@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { aggregatePeriod } from '../../src/domain/aggregate.js';
-import type { PolicyRules, RawTransaction } from '../../src/shared/contract.js';
-import { CURRENT_POLICY } from '../../src/server/data.js';
+import { aggregatePeriod } from '../../server/domain/aggregate.js';
+import type { PolicyRules, RawTransaction } from '../../shared/contract.js';
+import { CURRENT_POLICY } from '../../server/data.js';
 
 // Hand-crafted 2-week fixture ending Sunday 2026-12-13:
 // Week 1: Mon 2026-11-30 .. Sun 2026-12-06

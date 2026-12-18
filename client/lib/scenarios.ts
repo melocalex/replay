@@ -1,5 +1,5 @@
-import type { PeriodWeeks, PolicyRules } from '../shared/contract.js';
-import { isPeriodWeeks, validatePolicyRules } from '../shared/validate.js';
+import type { PeriodWeeks, PolicyRules } from '../../shared/contract.js';
+import { isPeriodWeeks, validatePolicyRules } from '../../shared/validate.js';
 
 export const SCENARIOS_STORAGE_KEY = 'replay.savedScenarios.v1';
 

@@ -1,8 +1,8 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { handleApiRequest } from '../../src/server/api.js';
-import { CSV_COLUMNS } from '../../src/server/csv.js';
+import { handleApiRequest } from '../../server/api.js';
+import { CSV_COLUMNS } from '../../server/csv.js';
 import {
   type ApiErrorResponse,
   DEMO_PROPOSAL,
@@ -11,7 +11,7 @@ import {
   type PeriodWeeks,
   type PolicyRules,
   type SimulateResponse,
-} from '../../src/shared/contract.js';
+} from '../../shared/contract.js';
 
 let server: Server;
 let baseUrl = '';
@@ -75,6 +75,7 @@ describe('HTTP API contract, validation, errors, and CSV export', () => {
     expect(malformed.status).toBe(400);
     const malformedText = await malformed.text();
     expect(malformedText).not.toContain('src/');
+    expect(malformedText).not.toContain('server/');
     expect(malformedText).not.toContain('at ');
     const malformedJson = JSON.parse(malformedText) as ApiErrorResponse;
     expect(malformedJson.error.code).toBe('INVALID_JSON');

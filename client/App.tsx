@@ -5,14 +5,14 @@ import {
   type PeriodWeeks,
   type DecisionStatus,
   type TableView,
-} from './shared/contract.js';
-import type { SavedScenarioRecord } from './client/scenarios.js';
-import { SavedScenarios } from './client/SavedScenarios.js';
-import { PolicyControls } from './client/PolicyControls.js';
-import { ImpactSummary } from './client/ImpactSummary.js';
-import { TransactionsTable } from './client/TransactionsTable.js';
-import { useSimulation } from './client/useSimulation.js';
-import { PurchaseDetail } from './client/PurchaseDetail.js';
+} from '../shared/contract.js';
+import type { SavedScenarioRecord } from './lib/scenarios.js';
+import { SavedScenarios } from './components/SavedScenarios.js';
+import { PolicyControls } from './components/PolicyControls.js';
+import { ImpactSummary } from './components/ImpactSummary.js';
+import { TransactionsTable } from './components/TransactionsTable.js';
+import { useSimulation } from './lib/useSimulation.js';
+import { PurchaseDetail } from './components/PurchaseDetail.js';
 export function App() {
   const [proposal, setProposal] = useState<PolicyRules>(DEMO_PROPOSAL);
   const [periodWeeks, setPeriodWeeks] = useState<PeriodWeeks>(12);

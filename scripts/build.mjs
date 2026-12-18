@@ -28,7 +28,7 @@ execFileSync('npx', ['tsc', '-p', 'tsconfig.server.json'], { cwd: rootDir, stdio
 
 const buildId = resolveBuildId();
 if (buildId) {
-  const serverOutDir = resolve(rootDir, 'dist/server');
+  const serverOutDir = resolve(rootDir, 'dist/backend');
   mkdirSync(serverOutDir, { recursive: true });
   writeFileSync(
     resolve(serverOutDir, 'build-info.json'),

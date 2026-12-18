@@ -1,7 +1,7 @@
 import type {
   DecisionStatus, EvaluatedTransaction, PolicyRules, RawTransaction,
   SimulationSummary, TableView, TransitionCounts, WeeklyPoint,
-} from '../shared/contract.js';
+} from '../../shared/contract.js';
 import { convertToUsdCents, evaluatePurchase } from './evaluate.js';
 
 const MS_PER_DAY = 86_400_000;

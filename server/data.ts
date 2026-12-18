@@ -1,4 +1,4 @@
-import { epochDayToIsoDate, isoDateToEpochDay } from '../domain/aggregate.js';
+import { epochDayToIsoDate, isoDateToEpochDay } from './domain/aggregate.js';
 import type {
   Category,
   Country,

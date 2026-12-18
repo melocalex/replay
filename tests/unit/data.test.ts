@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { aggregatePeriod, queryEvaluatedTransactions } from '../../src/domain/aggregate.js';
-import { evaluatePurchase, isWeekendLocalDate } from '../../src/domain/evaluate.js';
-import { DEMO_PROPOSAL, type PolicyRules } from '../../src/shared/contract.js';
+import { aggregatePeriod, queryEvaluatedTransactions } from '../../server/domain/aggregate.js';
+import { evaluatePurchase, isWeekendLocalDate } from '../../server/domain/evaluate.js';
+import { DEMO_PROPOSAL, type PolicyRules } from '../../shared/contract.js';
 import {
   CURRENT_POLICY,
   REFERENCE_END_DATE,
   TRANSACTIONS,
-} from '../../src/server/data.js';
+} from '../../server/data.js';
 
 describe('production synthetic dataset and 4 demo purchases (Section 4 & Section 6)', () => {
   it('spans 24 complete Monday-to-Sunday weeks across US, BR, and MX with thousands of rows', () => {

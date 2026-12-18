@@ -9,13 +9,13 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
-    "lint": "biome lint --error-on-warnings src tests e2e scripts api",
+    "lint": "biome lint --error-on-warnings client server shared api tests scripts",
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
     "test:http": "vitest run tests/http",
     "test:e2e": "playwright test",
     "build": "node scripts/build.mjs",
-    "start": "node dist/server/server/index.js",
+    "start": "node dist/backend/server/index.js",
     "package": "node scripts/package.mjs",
     "deploy:prod": "npx vercel deploy --prod --env BUILD_ID=$(git rev-parse --short=7 HEAD)"
   },

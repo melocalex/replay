@@ -1,1 +1,1 @@
-src/server/gitBuildId.ts export-subst
+server/buildId.ts export-subst

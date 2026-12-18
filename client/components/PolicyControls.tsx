@@ -5,8 +5,8 @@ import {
   PERIOD_OPTIONS,
   type PolicyRules,
   type PeriodWeeks,
-} from '../shared/contract.js';
-import { formatUsdCents } from './format.js';
+} from '../../shared/contract.js';
+import { formatUsdCents } from '../lib/format.js';
 
 interface Props {
   proposal: PolicyRules;

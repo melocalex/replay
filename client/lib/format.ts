@@ -1,4 +1,4 @@
-import type { Currency, PeriodWeeks, PolicyRules, RuleReason } from '../shared/contract.js';
+import type { Currency, PeriodWeeks, PolicyRules, RuleReason } from '../../shared/contract.js';
 
 export const REASON_LABELS: Readonly<Record<RuleReason, string>> = {
   OVER_LIMIT: 'Exceeds auto-approval limit',

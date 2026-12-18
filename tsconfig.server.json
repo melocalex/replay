@@ -4,8 +4,8 @@
     "lib": ["ES2023"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "rootDir": "src",
-    "outDir": "dist/server",
+    "rootDir": ".",
+    "outDir": "dist/backend",
     "types": ["node"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
@@ -17,9 +17,5 @@
     "sourceMap": false,
     "declaration": false
   },
-  "include": [
-    "src/shared/**/*.ts",
-    "src/domain/**/*.ts",
-    "src/server/**/*.ts"
-  ]
+  "include": ["server/**/*.ts", "shared/**/*.ts"]
 }

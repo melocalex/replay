@@ -5,7 +5,7 @@ const localPort = Number(process.env.PLAYWRIGHT_PORT ?? '4173');
 const baseURL = externalBaseUrl ?? `http://127.0.0.1:${localPort}`;
 
 export default defineConfig({
-  testDir: './e2e',
+  testDir: './tests/e2e',
   fullyParallel: false,
   retries: 0,
   timeout: 30_000,
@@ -22,7 +22,7 @@ export default defineConfig({
   webServer: externalBaseUrl
     ? undefined
     : {
-        command: `PORT=${localPort} node dist/server/server/index.js`,
+        command: `PORT=${localPort} node dist/backend/server/index.js`,
         url: `${baseURL}/api/health`,
         reuseExistingServer: false,
         timeout: 15_000,

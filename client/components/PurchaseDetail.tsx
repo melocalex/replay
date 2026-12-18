@@ -1,11 +1,11 @@
-import type { EvaluatedTransaction, PolicyEvaluation } from '../shared/contract.js';
+import type { EvaluatedTransaction, PolicyEvaluation } from '../../shared/contract.js';
 import {
   formatFxRate,
   formatLocalMinor,
   formatUsdCents,
   formatWeekday,
   REASON_LABELS,
-} from './format.js';
+} from '../lib/format.js';
 
 interface PurchaseDetailProps {
   readonly purchase: EvaluatedTransaction;

@@ -44,14 +44,24 @@ On narrow screens, controls, impact metrics, and the transaction ledger stack cl
 
 ## Architecture & Single-Pass Data Flow
 
+```text
+replay/
+├── client/                  # React frontend (components/, lib/, App.tsx, main.tsx, styles.css)
+├── server/                  # Node HTTP API (api.ts, csv.ts, data.ts, index.ts) + pure domain/
+│   └── domain/              # Single-purchase evaluation (evaluate.ts) & period aggregation (aggregate.ts)
+├── shared/                  # Shared wire contract (contract.ts) & boundary validator (validate.ts)
+├── api/                     # Thin 6-line Vercel serverless adapter (handler.ts -> server/api.ts)
+└── tests/                   # Unified verification suites (unit/, http/, e2e/)
+```
+
 ```mermaid
 flowchart LR
-  UI["React Client (src/client/*)\n150ms debounce + AbortController\n10s timeout + sequence guard"]
-  VAL["Shared Contract & Validator\nsrc/shared/contract.ts\nsrc/shared/validate.ts"]
-  API["Node HTTP Handler\nsrc/server/api.ts\n10 KB limit · structured errors"]
-  DATA["Server-Owned Ledger\nsrc/server/data.ts\nCURRENT_POLICY + 2,400 rows"]
-  EVAL["Single-Purchase Engine\nsrc/domain/evaluate.ts\nBigInt FX + R3–R6 rules"]
-  AGG["Period Aggregator\nsrc/domain/aggregate.ts\nUTC week buckets + CSV/page slice"]
+  UI["React Client (client/*)\n150ms debounce + AbortController\n10s timeout + sequence guard"]
+  VAL["Shared Contract & Validator\nshared/contract.ts\nshared/validate.ts"]
+  API["Node HTTP Handler\nserver/api.ts\n10 KB limit · structured errors"]
+  DATA["Server-Owned Ledger\nserver/data.ts\nCURRENT_POLICY + 2,400 rows"]
+  EVAL["Single-Purchase Engine\nserver/domain/evaluate.ts\nBigInt FX + R3–R6 rules"]
+  AGG["Period Aggregator\nserver/domain/aggregate.ts\nUTC week buckets + CSV/page slice"]
 
   UI -- "POST /api/simulate\nPOST /api/export" --> API
   API --> VAL
@@ -61,8 +71,8 @@ flowchart LR
   API -- "Typed JSON page or\n20-column RFC 4180 CSV" --> UI
 ```
 
-1. **Same-origin `node:http` + React-only runtime:** Both local production (`src/server/index.ts`) and Vercel serverless hosting (`api/handler.ts`) forward `/api/*` requests to the exact same `node:http` handler (`src/server/api.ts`). Runtime `dependencies` contain only `react` and `react-dom`—no web framework, validation library, CSV package, or charting library.
-2. **Server-owned baseline & ledger:** `CURRENT_POLICY` and the 2,400 historical transactions live exclusively on the server (`src/server/data.ts`). The browser sends only the proposed rules, replay window (`4`, `12`, or `24` weeks), and table filters, receiving the echoed `currentPolicy`, global summary, weekly series, and one bounded page (`<= 100` rows).
+1. **Decoupled `client/`, `server/`, and `shared/` boundaries:** Frontend (`client/`) and backend (`server/`) never import from each other—an invariant enforced both by `tsconfig.server.json` (which excludes DOM/React and `client/`) and by `tests/unit/architecture.test.ts`. Both local production (`server/index.ts`) and Vercel serverless hosting (`api/handler.ts`) forward `/api/*` requests to the exact same `node:http` handler (`server/api.ts`), while runtime `dependencies` contain only `react` and `react-dom`.
+2. **Server-owned baseline & ledger:** `CURRENT_POLICY` and the 2,400 historical transactions live exclusively on the server (`server/data.ts`). The browser sends only the proposed rules, replay window (`4`, `12`, or `24` weeks), and table filters, receiving the echoed `currentPolicy`, global summary, weekly series, and one bounded page (`<= 100` rows).
 3. **Defended 401-line core (`contract.ts` + `evaluate.ts` + `aggregate.ts` + `validate.ts`):**
    - **Single-pass integer FX conversion (`R9`):** `convertToUsdCents` converts foreign minor units **once per purchase** via `BigInt` half-cent-up integer division:
      $$\text{usdCents} = \left\lfloor \frac{\text{amountMinor} \times \text{fxRateMicros} + 500{,}000}{1{,}000{,}000} \right\rfloor$$
@@ -83,7 +93,7 @@ npm run build
 npm start
 ```
 
-`npm start` serves the production static client (`dist/client`) and the HTTP API (`dist/server`) on `http://127.0.0.1:3000` (override with `PORT`).
+`npm start` serves the production static client (`dist/client`) and the HTTP API (`dist/backend`) on `http://127.0.0.1:3000` (override with `PORT`).
 
 To run the Chromium Playwright suite against the built production server (starts an isolated instance on port `4173`):
 
@@ -104,7 +114,7 @@ npm run test:e2e
 | `npm run test:http` | Run HTTP contract, validation, paginated totals consistency, and CSV tests |
 | `npm run test:e2e` | Run Chromium Playwright tests against the built production server (`npm start`) |
 | `npm run build` | Build production client (`sourcemap: false`) and server with injected Git `buildId` |
-| `npm start` | Start single-origin production server (`node dist/server/server/index.js`) |
+| `npm start` | Start single-origin production server (`node dist/backend/server/index.js`) |
 | `npm run package` | Verify clean Git tree and zero pending author-review markers, then archive `replay/` ZIP |
 | `npm run deploy:prod` | Deploy production build to Vercel with `BUILD_ID` set to the current short Git SHA |
 
@@ -264,9 +274,9 @@ Accepts `{ proposal, periodWeeks, view?, proposedStatus?, search? }` (without `p
 
 ## Verification Suites
 
-- **Unit (`tests/unit/`, 16 tests):** Hand-calculated boundary tests for `$500.00`/`$500.01`, `$100.00`/`$100.01`, BRL and MXN exact half-cent rounding, once-rounded FX equality at `$200.00`, Saturday/Sunday detection, `Blocked` precedence keeping all 4 reasons, 9-row 2-week aggregation fixture covering all 4 transitions and employee/reason deduplication, system-clock independence, dataset coverage, and `localStorage` tampering validation.
+- **Unit (`tests/unit/`, 19 tests):** Hand-calculated boundary tests for `$500.00`/`$500.01`, `$100.00`/`$100.01`, BRL and MXN exact half-cent rounding, once-rounded FX equality at `$200.00`, Saturday/Sunday detection, `Blocked` precedence keeping all 4 reasons, 9-row 2-week aggregation fixture covering all 4 transitions and employee/reason deduplication, system-clock independence, dataset coverage, `localStorage` tampering validation, and automated `client/`–`server/`–`shared/` module boundary checks.
 - **HTTP Integration (`tests/http/api.test.ts`, 5 tests):** Exercises `handleApiRequest` over a real local socket, testing `200`/`400`/`404`/`405`/`413`, walking all `All transactions` pages across two proposals to recompute summary and weekly totals from raw items, and verifying CSV row counts equal `totalFiltered`.
-- **Playwright E2E (`e2e/`, 10 tests):** Chromium-only against the built production server (`npm start`, or any target via `PLAYWRIGHT_BASE_URL`), covering the full demo walkthrough, `1440×900` and `1280×800` above-the-fold layout, `390×844` single-column mobile layout, saved scenarios across reload, blocked-`localStorage` and quota-failure resilience, 10-second network timeout recovery, CSV download, delayed out-of-order response discard, and keyboard accessibility.
+- **Playwright E2E (`tests/e2e/`, 10 tests):** Chromium-only against the built production server (`npm start`, or any target via `PLAYWRIGHT_BASE_URL`), covering the full demo walkthrough, `1440×900` and `1280×800` above-the-fold layout, `390×844` single-column mobile layout, saved scenarios across reload, blocked-`localStorage` and quota-failure resilience, 10-second network timeout recovery, CSV download, delayed out-of-order response discard, and keyboard accessibility.
 
 ---
 
@@ -292,25 +302,24 @@ PLAYWRIGHT_BASE_URL=https://replay-policy-simulator.vercel.app npm run test:e2e
 
 | Order | File | Lines | Primary Engineering Decision |
 | ---: | --- | ---: | --- |
-| 1 | `src/shared/contract.ts` | 127 | Centralizes slider bounds/steps, `DEMO_PROPOSAL`, and wire types while keeping `CURRENT_POLICY` off the client. |
-| 2 | `src/domain/evaluate.ts` | 52 | Converts FX once via `BigInt` half-cent-up integer division and applies strict `>` rules with `Blocked` precedence. |
-| 3 | `src/domain/aggregate.ts` | 119 | Buckets weeks via UTC epoch-day math and computes all transition counters in one predictable linear pass. |
-| 4 | `src/shared/validate.ts` | 103 | Enforces stepped integer bounds, enums, search cap, and unknown-key rejection for both HTTP and `localStorage`. |
-| 5 | `src/server/api.ts` | 125 | Serves `/api/health`, `/api/simulate`, and `/api/export` on `node:http` with a 10 KB body limit and safe error envelopes. |
-| 6 | `src/server/csv.ts` | 68 | Serializes all unpaginated filtered rows into a fixed 20-column RFC 4180 CSV reusing integer `usdCents`. |
-| 7 | `src/server/data.ts` | 247 | Holds server-owned `CURRENT_POLICY`, monthly FX table, 4 `"Northstar"` demo rows, and 2,400 seeded purchases. |
-| 8 | `src/server/buildId.ts` | 29 | Resolves injected Git short commit hash (`BUILD_ID`, `build-info.json`, or `git archive` `export-subst`). |
-| 9 | `src/server/gitBuildId.ts` | 2 | Stores `$Format:%h$` placeholder populated automatically by `git archive` for clean-ZIP builds. |
-| 10 | `src/server/index.ts` | 94 | Serves `dist/client` and `/api/*` in one command while blocking dotfiles and missing source/map files (`404`). |
-| 11 | `api/handler.ts` | 6 | Thin Vercel serverless entrypoint delegating `/api/*` directly to `handleApiRequest`. |
-| 12 | `src/client/format.ts` | 86 | Formats USD cents, local minor units, FX rates, and signed deltas with integer math and zero re-rounding. |
-| 13 | `src/client/useSimulation.ts` | 160 | Coordinates 150 ms debounce, `AbortController`, 10 s fetch timeout, monotonic sequence IDs, and freshness guards. |
-| 14 | `src/client/scenarios.ts` | 138 | Reads, validates, saves, and deletes browser-only scenarios without ever storing calculated results. |
-| 15 | `src/client/SavedScenarios.tsx` | 142 | Isolates `localStorage` access behind `try/catch` and waits for server `dataVersion` before saving or loading. |
-| 16 | `src/client/PolicyControls.tsx` | 194 | Renders native accessible range sliders, boolean toggles, and replay period selector referenced to `currentPolicy`. |
-| 17 | `src/client/ImpactSummary.tsx` | 96 | Renders the dynamic weekly review headline, transition KPIs, spend disclaimer, and weekly review chart. |
-| 18 | `src/client/WeeklyChart.tsx` | 171 | Renders dependency-free accessible SVG grouped bars with pointer hover readout and a collapsible HTML data table. |
-| 19 | `src/client/PurchaseDetail.tsx` | 106 | Displays original/converted amounts, monthly FX rate, metadata, and all triggered rules on both policies. |
-| 20 | `src/client/TransactionsTable.tsx` | 382 | Renders view/outcome/search filters, paginated ledger rows, and 10 s-timeout CSV export with retry snapshot. |
-| 21 | `src/App.tsx` | 182 | Composes controls, impact summary, selection notices, detail drawer, and transactions table. |
-| 22 | `src/main.tsx` | 15 | Mounts React root (`src/vite-env.d.ts`: 1 line; `src/styles.css`: 763 lines). |
+| 1 | `shared/contract.ts` | 127 | Centralizes slider bounds/steps, `DEMO_PROPOSAL`, and wire types while keeping `CURRENT_POLICY` off the client. |
+| 2 | `server/domain/evaluate.ts` | 52 | Converts FX once via `BigInt` half-cent-up integer division and applies strict `>` rules with `Blocked` precedence. |
+| 3 | `server/domain/aggregate.ts` | 119 | Buckets weeks via UTC epoch-day math and computes all transition counters in one predictable linear pass. |
+| 4 | `shared/validate.ts` | 103 | Enforces stepped integer bounds, enums, search cap, and unknown-key rejection for both HTTP and `localStorage`. |
+| 5 | `server/api.ts` | 125 | Serves `/api/health`, `/api/simulate`, and `/api/export` on `node:http` with a 10 KB body limit and safe error envelopes. |
+| 6 | `server/csv.ts` | 68 | Serializes all unpaginated filtered rows into a fixed 20-column RFC 4180 CSV reusing integer `usdCents`. |
+| 7 | `server/data.ts` | 247 | Holds server-owned `CURRENT_POLICY`, monthly FX table, 4 `"Northstar"` demo rows, and 2,400 seeded purchases. |
+| 8 | `server/buildId.ts` | 31 | Resolves injected Git short commit hash (`BUILD_ID`, `build-info.json`, or `git archive` `export-subst`). |
+| 9 | `server/index.ts` | 94 | Serves `dist/client` and `/api/*` in one command while blocking dotfiles and missing source/map files (`404`). |
+| 10 | `api/handler.ts` | 6 | Thin Vercel serverless entrypoint delegating `/api/*` directly to `handleApiRequest`. |
+| 11 | `client/lib/format.ts` | 86 | Formats USD cents, local minor units, FX rates, and signed deltas with integer math and zero re-rounding. |
+| 12 | `client/lib/useSimulation.ts` | 160 | Coordinates 150 ms debounce, `AbortController`, 10 s fetch timeout, monotonic sequence IDs, and freshness guards. |
+| 13 | `client/lib/scenarios.ts` | 138 | Reads, validates, saves, and deletes browser-only scenarios without ever storing calculated results. |
+| 14 | `client/components/SavedScenarios.tsx` | 142 | Isolates `localStorage` access behind `try/catch` and waits for server `dataVersion` before saving or loading. |
+| 15 | `client/components/PolicyControls.tsx` | 194 | Renders native accessible range sliders, boolean toggles, and replay period selector referenced to `currentPolicy`. |
+| 16 | `client/components/ImpactSummary.tsx` | 96 | Renders the dynamic weekly review headline, transition KPIs, spend disclaimer, and weekly review chart. |
+| 17 | `client/components/WeeklyChart.tsx` | 171 | Renders dependency-free accessible SVG grouped bars with pointer hover readout and a collapsible HTML data table. |
+| 18 | `client/components/PurchaseDetail.tsx` | 106 | Displays original/converted amounts, monthly FX rate, metadata, and all triggered rules on both policies. |
+| 19 | `client/components/TransactionsTable.tsx` | 382 | Renders view/outcome/search filters, paginated ledger rows, and 10 s-timeout CSV export with retry snapshot. |
+| 20 | `client/App.tsx` | 182 | Composes controls, impact summary, selection notices, detail drawer, and transactions table. |
+| 21 | `client/main.tsx` | 15 | Mounts React root (`client/vite-env.d.ts`: 1 line; `client/styles.css`: 763 lines). |

@@ -4,7 +4,7 @@ import type {
   PolicyEvaluation,
   PolicyRules,
   RuleReason,
-} from '../shared/contract.js';
+} from '../../shared/contract.js';
 
 export interface PurchaseRuleInput {
   readonly usdCents: number;

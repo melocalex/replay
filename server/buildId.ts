@@ -1,7 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ARCHIVE_COMMIT_SHORT } from './gitBuildId.js';
+
+// Populated automatically by `git archive` via .gitattributes export-subst.
+const ARCHIVE_COMMIT_SHORT = '$Format:%h$';
 
 function loadBuildId(): string {
   const fromEnv = process.env.BUILD_ID ?? process.env.VERCEL_GIT_COMMIT_SHA;

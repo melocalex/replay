@@ -1,5 +1,5 @@
-import type { SimulateResponse } from '../shared/contract.js';
-import { formatHeadlineIndicator, formatSignedInt, formatUsdCents } from './format.js';
+import type { SimulateResponse } from '../../shared/contract.js';
+import { formatHeadlineIndicator, formatSignedInt, formatUsdCents } from '../lib/format.js';
 import { WeeklyChart } from './WeeklyChart.js';
 
 export function ImpactSummary({

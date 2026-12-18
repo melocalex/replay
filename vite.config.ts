@@ -12,7 +12,7 @@ export default defineConfig({
             next();
             return;
           }
-          const mod = await server.ssrLoadModule('/src/server/api.ts');
+          const mod = await server.ssrLoadModule('/server/api.ts');
           await mod.handleApiRequest(req, res);
         });
       },

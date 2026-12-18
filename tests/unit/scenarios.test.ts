@@ -5,8 +5,8 @@ import {
   SCENARIOS_STORAGE_KEY,
   type StorageLike,
   saveNewScenario,
-} from '../../src/client/scenarios.js';
-import { DEMO_PROPOSAL } from '../../src/shared/contract.js';
+} from '../../client/lib/scenarios.js';
+import { DEMO_PROPOSAL } from '../../shared/contract.js';
 
 function createMemoryStorage(): StorageLike {
   const map = new Map<string, string>();

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { SCENARIOS_STORAGE_KEY } from '../src/client/scenarios.js';
-import { DEMO_PROPOSAL } from '../src/shared/contract.js';
+import { SCENARIOS_STORAGE_KEY } from '../../client/lib/scenarios.js';
+import { DEMO_PROPOSAL } from '../../shared/contract.js';
 import { expect, test } from './helpers.js';
 
 test('saves, reloads, validates tampered/legacy localStorage scenarios, and deletes', async ({

@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { formatUsdCents } from './format.js';
-import type { PolicyRules, PeriodWeeks } from '../shared/contract.js';
+import { formatUsdCents } from '../lib/format.js';
+import type { PolicyRules, PeriodWeeks } from '../../shared/contract.js';
 import {
   deleteSavedScenario,
   readSavedScenarios,
   type SavedScenarioRecord,
   type StoredScenarioEntry,
   saveNewScenario,
-} from './scenarios.js';
+} from '../lib/scenarios.js';
 
 interface Props {
   proposal: PolicyRules;
